@@ -19,12 +19,23 @@
 1. 安装 skill。它会写进 `.agents/skills/halo-mode/`，来源和版本哈希记在 `skills-lock.json`，两者都提交到项目仓库，团队其他人拉代码就能用。
 
    ```bash
-   npx skills add kim1027/halo-mode -p -a claude-code codex
+   npx skills add kim1027/halo-mode -p -a <你的 agent>
    ```
 
-   项目的 `.claude` 是指向 `.agents` 的软链时，只写 `-a codex`：两个目录是同一个，不需要再为 Claude Code 建软链。
+   `<你的 agent>` 按下表填，多个用空格隔开，如 `-a claude-code codex gemini-cli`。不在表里的，去掉 `-a`，由 CLI 自动检测或让你选。
 
-2. Claude Code 要派 `halo-agent` 的，复制子 agent 定义：
+   | agent | 填 |
+   | --- | --- |
+   | Claude Code | `claude-code` |
+   | Codex | `codex` |
+   | Gemini CLI | `gemini-cli` |
+   | Antigravity | `antigravity` |
+   | Cursor | `cursor` |
+   | opencode | `opencode` |
+
+   项目的 `.claude` 是指向 `.agents` 的软链时，不要写 `claude-code`，写 `codex` 即可：两个目录是同一个，不需要再为 Claude Code 建软链。
+
+2. 只有 Claude Code 需要：复制子 agent 定义。其他 agent 跳过，skill 会改用通用子 agent，并让它先读 `worker.md`。
 
    ```bash
    mkdir -p .claude/agents && cp .agents/skills/halo-mode/agents/halo-agent.md .claude/agents/
@@ -32,6 +43,12 @@
 
 3. 把 `profile-template.md` 复制成项目的 `docs/halo-mode.md` 并填好。
 4. 在项目的 `AGENTS.md` / `CLAUDE.md` 里写明：哪些任务默认走 halo mode，以及项目档案的路径。不写就只在用户输入 `/halo-mode` 时进入。
+
+   Gemini CLI 默认读 `GEMINI.md`，不读 `AGENTS.md`：在 `GEMINI.md` 里也写上这段，或在 `.gemini/settings.json` 里加上：
+
+   ```json
+   { "context": { "fileName": ["AGENTS.md", "GEMINI.md"] } }
+   ```
 
 只想自己用、不进项目仓库时，把第 1 步的 `-p` 换成 `-g`，第 2 步复制到 `~/.claude/agents/`。
 
