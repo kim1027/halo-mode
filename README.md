@@ -13,6 +13,14 @@
 | [`agents/halo-agent.md`](skills/halo-mode/agents/halo-agent.md) | Claude Code 子 agent 定义，需要手动复制到 agents 目录 |
 | [`profile-template.md`](skills/halo-mode/profile-template.md) | 项目档案模板 |
 
+## 让 agent 帮你装
+
+用 Claude Code、Codex 的桌面端，或者不想碰终端时，把这句话发给 agent。装过的再发一次就是更新：
+
+> 按 https://raw.githubusercontent.com/kim1027/halo-mode/main/INSTALL.md 帮我安装 halo-mode，私钥在 ~/Downloads/gb-mr.pem
+
+没有私钥就去掉后半句。这样装在用户级，只对自己生效；要让整个团队在某个项目里都能用，看下一节。
+
 ## 接入一个项目
 
 在项目根目录：
