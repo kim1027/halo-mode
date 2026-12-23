@@ -8,6 +8,7 @@
 | --- | --- |
 | [`SKILL.md`](skills/halo-mode/SKILL.md) | 硬规则、原则、自主度、派子 agent 的方式、playbook 匹配表 |
 | [`playbooks/`](skills/halo-mode/playbooks) | 每类任务的步骤和完成标准 |
+| [`scripts/gb-mr.sh`](skills/halo-mode/scripts/gb-mr.sh) | `gb-mr` 指令用的脚本：私钥安装、token 加解密、调用 glab |
 | [`worker.md`](skills/halo-mode/worker.md) | 子 agent 的规则与汇报格式 |
 | [`agents/halo-agent.md`](skills/halo-mode/agents/halo-agent.md) | Claude Code 子 agent 定义，需要手动复制到 agents 目录 |
 | [`profile-template.md`](skills/halo-mode/profile-template.md) | 项目档案模板 |
@@ -51,6 +52,28 @@
    ```
 
 只想自己用、不进项目仓库时，把第 1 步的 `-p` 换成 `-g`，第 2 步复制到 `~/.claude/agents/`。
+
+## 合并 GitLab MR
+
+需要先装好 [`glab`](https://gitlab.com/gitlab-org/cli)。Codex 里把 `/halo-mode` 换成 `$halo-mode`。
+
+```text
+/halo-mode setup ~/Downloads/gb-mr.pem    # 每台机器一次，私钥向管理员要
+/halo-mode gb-mr <MR 链接>                 # 检查、审批、合并
+```
+
+不装私钥也能用，此时用的是本机 `glab` 自己的登录。检查规则见 [`playbooks/gb-mr.md`](skills/halo-mode/playbooks/gb-mr.md)。
+
+管理员在本仓库根目录加密 token，GitLab 地址会一起加密：
+
+```bash
+bash skills/halo-mode/scripts/gb-mr.sh seal <GitLab 域名>
+```
+
+- 提交 `scripts/gb-mr.enc` 和 `scripts/gb-mr.pub`；私钥 `~/.config/halo-mode/gb-mr.pem` 私下分发，不要提交。
+- 本仓库是公开的，私钥一旦泄露，任何人都能解出 token。只加密限定了项目范围、设了有效期的 bot token，不要用个人 token。
+- token 到期：重新 `seal` 并推送，使用者更新 skill。
+- 私钥泄露或有人离开：先在 GitLab 作废旧 token（git 历史里的旧密文仍能被旧私钥解开），再用新 token 执行 `seal <GitLab 域名> --new-key`，推送并重发私钥。
 
 ## 更新
 

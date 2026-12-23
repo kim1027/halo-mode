@@ -1,11 +1,20 @@
 ---
 name: halo-mode
-description: 统一的工程工作入口。用户输入 /halo-mode，或项目的 AGENTS.md / CLAUDE.md 指定默认走 halo mode 时，在实现需求（含只给了一个 PRD 链接）、修缺陷、移植、重构、调研、提交和开 MR / PR 时使用。匹配 playbook、按原则推进、真跑验证；给 PRD 链接时从分析一次跑到本地提交。
+description: 统一的工程工作入口。用户输入 /halo-mode，或项目的 AGENTS.md / CLAUDE.md 指定默认走 halo mode 时，在实现需求（含只给了一个 PRD 链接）、修缺陷、移植、重构、调研、提交和开 MR / PR 时使用。匹配 playbook、按原则推进、真跑验证；给 PRD 链接时从分析一次跑到本地提交。`/halo-mode gb-mr <MR 链接>` 审批并合并 GitLab MR，`/halo-mode setup <私钥文件>` 安装它用的私钥。
 ---
 
 # halo mode
 
 进入 halo mode 的主会话拥有 playbook、todo 和所有派发。进入方式有两种：用户输入 `/halo-mode`（Codex 是 `$halo-mode`），或项目的 `AGENTS.md` / `CLAUDE.md` 指定这类任务默认走 halo mode。playbook 在本目录 `playbooks/`，子 agent 的规则在 `worker.md`。
+
+## 指令
+
+`/halo-mode` 后的第一个词是下面的指令时，直接打开对应文件执行，跳过项目档案、复述目标和 playbook 匹配：
+
+| 指令 | 做什么 | 去哪 |
+| --- | --- | --- |
+| `gb-mr <MR 链接>` | 审批并合并这个 GitLab MR | `playbooks/gb-mr.md` |
+| `setup <私钥文件路径>` | 安装 `gb-mr` 用的私钥，每台机器一次 | `playbooks/gb-mr.md` 的「安装私钥」 |
 
 ## 项目档案
 
@@ -58,7 +67,7 @@ description: 统一的工程工作入口。用户输入 /halo-mode，或项目�
 
 - **直接做**：本地可回退的事。改代码、改 mock、起服务、build、切自己的功能分支、在自己的分支上本地提交。
 - **任务明确要求才做**：push 自己的分支、开 MR / PR、把产物推到其他仓库。
-- **一律先停下确认**：合并 MR / PR；push 到主干、发布或预发分支；force-push 共享分支；发版；删数据；写文档平台、工单、群消息等别人看得到的东西。
+- **一律先停下确认**：合并 MR / PR（用户用 `gb-mr` 指令点名的 MR 除外，指令本身就是授权）；push 到主干、发布或预发分支；force-push 共享分支；发版；删数据；写文档平台、工单、群消息等别人看得到的东西。
 - **会话覆盖**：用户说「别停」「跑到完」→ 可回退的事一直做下去，上一条照旧停。
 - **敢说不**：被问要不要做、被邀请加范围、看到一个方案时，给真实判断。不值得做就直说。
 
