@@ -56,5 +56,5 @@ bash <skill>/scripts/gb-mr.sh setup <私钥文件路径>
 
 ## 环境问题
 
-- 没有 `glab`：请用户安装（macOS `brew install glab`，其他系统见 https://gitlab.com/gitlab-org/cli ）。
+- 没有 `glab`：脚本会自动用 Homebrew 安装，首次可能要一两分钟，命令超时设长一些。没有 Homebrew 或安装失败时，把脚本的提示转告用户，不换别的方式安装。
 - 401、未登录或私钥解不开：先更新 skill；还不行就向管理员要私钥，重跑 `setup`。使用自己账号的，请用户在终端执行 `glab auth login --hostname <host>`。

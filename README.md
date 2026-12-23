@@ -55,7 +55,7 @@
 
 ## 合并 GitLab MR
 
-需要先装好 [`glab`](https://gitlab.com/gitlab-org/cli)。Codex 里把 `/halo-mode` 换成 `$halo-mode`。
+依赖 [`glab`](https://gitlab.com/gitlab-org/cli)：没装时会自动用 Homebrew 安装，没有 Homebrew 的机器要自己先装好。Codex 里把 `/halo-mode` 换成 `$halo-mode`。
 
 ```text
 /halo-mode setup ~/Downloads/gb-mr.pem    # 每台机器一次，私钥向管理员要

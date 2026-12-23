@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # gb-mr 指令的 glab 入口：装了私钥就用共享 token，没装就用本机 glab 自己的登录。
 #
-#   gb-mr.sh setup <私钥文件>           使用者：保存私钥（每台机器一次）
+#   gb-mr.sh setup <私钥文件>           使用者：保存私钥，没有 glab 时自动安装（每台机器一次）
 #   gb-mr.sh seal <host> [--new-key]    管理员：在仓库里加密 GitLab 地址和 token，首次会生成密钥对
 #   gb-mr.sh mr ... / api ...           agent：执行 playbooks/gb-mr.md 里的命令
 #
@@ -28,6 +28,23 @@ die() { echo "gb-mr: $1" >&2; exit 2; }
 # 用指定私钥解密，输出两行：GitLab 域名、token。
 unseal() { openssl base64 -d -A -in "$SEALED" | openssl pkeyutl -decrypt -inkey "$1" "${OAEP[@]}" 2>/dev/null; }
 
+# 没有 glab 就用 Homebrew 装。输出全部走 stderr：调用方会解析 glab 的 stdout（JSON）。
+ensure_glab() {
+  # agent 启动的 shell 不一定加载用户的 profile，brew 与它装的 glab 可能不在 PATH 里。
+  # 追加在末尾，不改变用户已有命令的优先级。
+  local dir
+  for dir in ${HALO_BREW_DIRS:-/opt/homebrew/bin /usr/local/bin /home/linuxbrew/.linuxbrew/bin}; do
+    [ -x "$dir/brew" ] && PATH="$PATH:$dir"
+  done
+  command -v glab >/dev/null && return
+  command -v brew >/dev/null || die "没有 glab，也没有 Homebrew 可以自动安装。请先手动安装 glab：https://gitlab.com/gitlab-org/cli#installation"
+  echo "gb-mr: 没有 glab，正在用 Homebrew 安装……" >&2
+  # 跳过 brew 自身的更新：它可能要几分钟，会超过 agent 单条命令的时限。
+  HOMEBREW_NO_AUTO_UPDATE=1 brew install glab >&2 </dev/null || die "glab 自动安装失败，请手动执行 brew install glab 后重试"
+  hash -r
+  command -v glab >/dev/null || die "glab 已安装但找不到，请重开终端后重试"
+}
+
 setup() {
   [ -f "${1:-}" ] || die "用法：gb-mr.sh setup <私钥文件>"
   [ -s "$SEALED" ] || die "skill 里没有 gb-mr.enc，请先更新 skill"
@@ -36,6 +53,8 @@ setup() {
   (umask 077; cat "$1" >"$PRIVATE_KEY.tmp")
   mv -f "$PRIVATE_KEY.tmp" "$PRIVATE_KEY"
   echo "私钥已保存到 ${PRIVATE_KEY}，可以删除原文件 $1"
+  ensure_glab
+  echo "glab 已就绪"
 }
 
 seal() {
@@ -74,7 +93,7 @@ case "${1:-}" in
   seal) seal "${2:-}" "${3:-}"; exit 0 ;;
 esac
 
-command -v glab >/dev/null || die "没有安装 glab"
+ensure_glab
 [ -f "$PRIVATE_KEY" ] || exec glab "$@"
 
 payload="$(unseal "$PRIVATE_KEY")" || die "私钥解不开 gb-mr.enc：请更新 skill，仍失败就向管理员要新私钥后重跑 setup"
