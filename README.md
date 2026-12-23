@@ -1,0 +1,53 @@
+# halo-mode
+
+一个给 coding agent 用的统一工作入口 skill：复述目标、匹配 playbook（功能、缺陷、移植、重构、调研、提交与 MR）、按原则推进、真跑验证。
+
+本仓库是 `halo-mode` 的唯一来源，只放通用流程。项目自己的东西放在各项目的**项目档案**里，skill 会先去读它。
+
+| 路径 | 内容 |
+| --- | --- |
+| [`SKILL.md`](skills/halo-mode/SKILL.md) | 硬规则、原则、自主度、派子 agent 的方式、playbook 匹配表 |
+| [`playbooks/`](skills/halo-mode/playbooks) | 每类任务的步骤和完成标准 |
+| [`worker.md`](skills/halo-mode/worker.md) | 子 agent 的规则与汇报格式 |
+| [`agents/halo-agent.md`](skills/halo-mode/agents/halo-agent.md) | Claude Code 子 agent 定义，需要手动复制到 agents 目录 |
+| [`profile-template.md`](skills/halo-mode/profile-template.md) | 项目档案模板 |
+
+## 接入一个项目
+
+在项目根目录：
+
+1. 安装 skill。它会写进 `.agents/skills/halo-mode/`，来源和版本哈希记在 `skills-lock.json`，两者都提交到项目仓库，团队其他人拉代码就能用。
+
+   ```bash
+   npx skills add kim1027/halo-mode -p -a claude-code codex
+   ```
+
+   项目的 `.claude` 是指向 `.agents` 的软链时，只写 `-a codex`：两个目录是同一个，不需要再为 Claude Code 建软链。
+
+2. Claude Code 要派 `halo-agent` 的，复制子 agent 定义：
+
+   ```bash
+   mkdir -p .claude/agents && cp .agents/skills/halo-mode/agents/halo-agent.md .claude/agents/
+   ```
+
+3. 把 `profile-template.md` 复制成项目的 `docs/halo-mode.md` 并填好。
+4. 在项目的 `AGENTS.md` / `CLAUDE.md` 里写明：哪些任务默认走 halo mode，以及项目档案的路径。不写就只在用户输入 `/halo-mode` 时进入。
+
+只想自己用、不进项目仓库时，把第 1 步的 `-p` 换成 `-g`，第 2 步复制到 `~/.claude/agents/`。
+
+## 更新
+
+```bash
+npx skills update halo-mode -p   # 用户级安装的换成 -g
+```
+
+`halo-agent.md` 变了的话，重新执行上面第 2 步。
+
+## 修改
+
+- 通用流程只在本仓库改，不要改项目里安装出来的副本，下次更新会被覆盖。
+- 只对某个项目成立的，写进那个项目的项目档案。本仓库是公开的，不要写入公司内部的地址、单号和业务信息。
+
+## License
+
+[Apache-2.0](LICENSE)
